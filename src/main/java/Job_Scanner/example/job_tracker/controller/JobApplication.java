@@ -9,10 +9,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/applications")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "http://localhost:5173")
 public class JobApplication {
 
     private final ApplicationService applicationService;
@@ -23,11 +25,24 @@ public class JobApplication {
         return ResponseEntity.status(HttpStatus.OK).body(applicationService.getAllApplication());
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<JobApplicationDTO> getApplicationById(@PathVariable Long id)
+    {
+        return ResponseEntity.status(HttpStatus.OK).body(applicationService.getApplicationById(id));
+    }
+
     @PostMapping
     public ResponseEntity<JobApplicationDTO> postApplication(@RequestBody ApplicationRequestDTO applicationRequestDTO)
     {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(applicationService.postApplication(applicationRequestDTO));
+    }
+
+    @PatchMapping("/status/{id}")
+    public ResponseEntity<Void> updateData(@PathVariable Long id, @RequestBody Map<String,Object> data)
+    {
+        applicationService.updateData(data,id);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
 }

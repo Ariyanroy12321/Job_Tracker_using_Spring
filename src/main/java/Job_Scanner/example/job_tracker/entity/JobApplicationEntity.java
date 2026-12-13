@@ -7,6 +7,7 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @AllArgsConstructor
@@ -28,5 +29,7 @@ public class JobApplicationEntity {
     private ApplicationStatus status;
     @Column(columnDefinition = "TEXT")
     private String jobDescription;
+    @Column(nullable = false)
+    private LocalDateTime postTime;
 
 }

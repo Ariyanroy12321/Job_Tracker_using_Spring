@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @NoArgsConstructor
 @AllArgsConstructor
@@ -22,5 +23,6 @@ public class JobApplicationDTO {
     private LocalDate applicationDate;
     private ApplicationStatus status;
     private String jobDescription;
+    private LocalDateTime postTime;
 
 }
