@@ -1,9 +1,21 @@
 
-import React, { useState } from "react";
+import { useState, useLayoutEffect, useRef } from "react";
+import gsap from "gsap";
+import { STATUS_META, reducedMotion } from "./status";
 import axios from "axios";
 
 const Ch_status = ({id}) => {
   const [showOptions, setShowOptions] = useState(false);
+
+  const menuRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!showOptions || reducedMotion()) return;
+    const tween = gsap.from(menuRef.current, {
+      opacity: 0, y: -8, scale: 0.95, transformOrigin: "top right", duration: 0.25, ease: "power2.out",
+    });
+    return () => tween.revert();
+  }, [showOptions]);
 
   const statuses = ["APPLIED", "INTERVIEW", "ACCEPTED", "REJECTED"];
 
@@ -23,16 +35,17 @@ const Ch_status = ({id}) => {
 
 
   return (
-    <div className="relative">
+    <div className="relative" onKeyDown={(e) => e.key === "Escape" && setShowOptions(false)}>
       <button
         onClick={() => setShowOptions(!showOptions)}
-        className="rounded-lg border border-white/20 bg-white/10 px-3 py-1 text-xs hover:bg-white/20"
+        aria-expanded={showOptions}
+        className="neu-btn text-xs"
       >
-        Change Status
+        Change status
       </button>
 
       {showOptions && (
-        <div className="absolute right-0 top-full z-50 mt-2 flex w-32 flex-col gap-1 rounded-xl border border-white/20 bg-slate-800 p-2 shadow-xl">
+        <div ref={menuRef} className="absolute right-0 top-full z-50 mt-3 flex w-40 flex-col gap-1 rounded-2xl bg-base p-2 shadow-raised">
           {statuses.map((status) => (
             <button
               key={status}
@@ -41,9 +54,10 @@ const Ch_status = ({id}) => {
                 console.log(status);
                 setShowOptions(false);
               }}
-              className="rounded-lg px-3 py-2 text-left text-xs text-white hover:bg-white/20"
+              className="flex items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-bold hover:shadow-pressed-sm"
             >
-                {status}
+              <span className={`size-2 rounded-full ${STATUS_META[status].bg}`} />
+              {STATUS_META[status].label}
             </button>
           ))}
         </div>

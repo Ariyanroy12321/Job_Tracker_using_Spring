@@ -1,6 +1,9 @@
 
 import axios from 'axios';
-import React, { useState, useRef } from 'react';
+import { useState, useRef, useLayoutEffect } from 'react';
+import { createPortal } from 'react-dom';
+import gsap from 'gsap';
+import { reducedMotion } from './status';
 
 const Edit = ({ job }) => {
 
@@ -11,6 +14,19 @@ const Edit = ({ job }) => {
   const locationRef = useRef(null);
   const salaryRef = useRef(null);
   const applicationDateRef = useRef(null);
+
+  const overlayRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!showPopup) return;
+    companyRef.current.focus();
+    if (reducedMotion()) return;
+    const ctx = gsap.context(() => {
+      gsap.from(overlayRef.current, { opacity: 0, duration: 0.2 });
+      gsap.from("[data-dialog]", { y: 32, scale: 0.96, duration: 0.4, ease: "back.out(1.4)" });
+    }, overlayRef);
+    return () => ctx.revert();
+  }, [showPopup]);
 
   const updateDescription = async () => {
 
@@ -41,135 +57,66 @@ const Edit = ({ job }) => {
 
   return (
     <div>
-
-      <button
-        onClick={() => setShowPopup(true)}
-        className="rounded-lg border border-white/20 bg-white/10 px-5 py-1 text-md hover:bg-white/20"
-      >
+      <button onClick={() => setShowPopup(true)} className="neu-btn">
         Edit
       </button>
 
-      {showPopup && (
-
-        <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-md">
-
-          <div className="flex h-screen w-full flex-col bg-white">
-
-            <div className="flex items-center justify-between border-b p-6">
-
-              <h2 className="text-2xl font-bold text-gray-800">
-                Edit Application
-              </h2>
-
-              <button
-                onClick={() => setShowPopup(false)}
-                className="text-3xl text-gray-500 hover:text-red-500"
-              >
+      {/* Portal keeps the dialog above the cards, outside their animated boxes. */}
+      {showPopup && createPortal(
+        <div
+          ref={overlayRef}
+          onKeyDown={(e) => e.key === "Escape" && setShowPopup(false)}
+          className="fixed inset-0 z-[100] flex overflow-y-auto bg-ink/35 p-4 backdrop-blur-sm"
+        >
+          <div
+            data-dialog
+            role="dialog"
+            aria-modal="true"
+            aria-label="Edit application"
+            className="m-auto w-full max-w-xl rounded-[2rem] bg-base p-6 sm:p-8"
+          >
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="text-2xl font-extrabold">Edit application</h2>
+              <button onClick={() => setShowPopup(false)} aria-label="Close" className="neu-btn text-xl leading-none">
                 &times;
               </button>
-
             </div>
-            <div className="flex justify-end gap-3 border-t p-6">
 
-              <button
-                onClick={() => setShowPopup(false)}
-                className="rounded-lg bg-gray-200 px-5 py-2 text-gray-800"
-              >
+            <div className="mt-6 grid gap-5 sm:grid-cols-2">
+              <label className="flex flex-col gap-2 text-sm font-bold sm:col-span-2">
+                Company name
+                <input type="text" defaultValue={job.companyName} ref={companyRef} className="neu-field font-medium" />
+              </label>
+              <label className="flex flex-col gap-2 text-sm font-bold sm:col-span-2">
+                Job title
+                <input type="text" defaultValue={job.jobTitle} ref={jobTitleRef} className="neu-field font-medium" />
+              </label>
+              <label className="flex flex-col gap-2 text-sm font-bold sm:col-span-2">
+                Job location
+                <input type="text" defaultValue={job.location} ref={locationRef} className="neu-field font-medium" />
+              </label>
+              <label className="flex flex-col gap-2 text-sm font-bold">
+                Salary
+                <input type="number" defaultValue={job.salary} ref={salaryRef} className="neu-field font-medium" />
+              </label>
+              <label className="flex flex-col gap-2 text-sm font-bold">
+                Application date
+                <input type="date" defaultValue={job.applicationDate} ref={applicationDateRef} className="neu-field font-medium" />
+              </label>
+            </div>
+
+            <div className="mt-8 flex justify-end gap-4">
+              <button onClick={() => setShowPopup(false)} className="neu-btn">
                 Cancel
               </button>
-
-              <button
-                onClick={updateDescription}
-                className="rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700"
-              >
-                Save Changes
+              <button onClick={updateDescription} className="neu-btn bg-accent! text-white! hover:brightness-110">
+                Save changes
               </button>
-
             </div>
-
-            <div className="flex-1 overflow-y-auto p-6">
-
-              <div className="mx-auto flex max-w-3xl flex-col gap-4">
-
-                <label className="font-medium text-gray-700">
-                  Company Name
-                </label>
-
-                <input
-                  type="text"
-                  defaultValue={job.companyName}
-                  ref={companyRef}
-                  className="rounded-lg border p-3 text-gray-800"
-                />
-
-                <label className="font-medium text-gray-700">
-                  Job Title
-                </label>
-
-                <input
-                  type="text"
-                  defaultValue={job.jobTitle}
-                  ref={jobTitleRef}
-                  className="rounded-lg border p-3 text-gray-800"
-                />
-
-                <label className="font-medium text-gray-700">
-                  Job Location
-                </label>
-
-                <input
-                  type="text"
-                  defaultValue={job.location}
-                  ref={locationRef}
-                  className="rounded-lg border p-3 text-gray-800"
-                />
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-
-                  <div className="flex flex-col gap-2">
-
-                    <label className="font-medium text-gray-700">
-                      Salary
-                    </label>
-
-                    <input
-                      type="number"
-                      defaultValue={job.salary}
-                      ref={salaryRef}
-                      className="rounded-lg border p-3 text-gray-800"
-                    />
-
-                  </div>
-
-                  <div className="flex flex-col gap-2">
-
-                    <label className="font-medium text-gray-700">
-                      Application Date
-                    </label>
-
-                    <input
-                      type="date"
-                      defaultValue={job.applicationDate}
-                      ref={applicationDateRef}
-                      className="rounded-lg border p-3 text-gray-800"
-                    />
-
-                  </div>
-
-                </div>
-
-              </div>
-
-            </div>
-
-            
-
           </div>
-
-        </div>
-
+        </div>,
+        document.body
       )}
-
     </div>
   );
 };

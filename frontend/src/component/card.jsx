@@ -1,13 +1,7 @@
 import Ch_status from "./ch_status";
 import Edit from "./edit";
+import { STATUS_META } from "./status";
 
-
-const STATUS_STYLES = {
-  APPLIED: "bg-sky-400/20 text-sky-100 border-sky-300/40",
-  INTERVIEW: "bg-amber-400/20 text-amber-100 border-amber-300/40",
-  OFFER: "bg-emerald-400/20 text-emerald-100 border-emerald-300/40",
-  REJECTED: "bg-rose-400/20 text-rose-100 border-rose-300/40",
-};
 
 const formatSalary = (salary) =>
   salary == null
@@ -38,65 +32,61 @@ export default function JobCard({ job }) {
     jobDescription,
   } = job;
 
-  return (
-    <article className="relative flex w-full max-w-sm flex-col gap-5 overflow-hidden rounded-3xl border border-white/20 bg-white/10 p-6 text-white shadow-xl shadow-black/20 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:bg-white/15 hover:shadow-2xl">
-      {/* Top highlight */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent" />
+  const meta = STATUS_META[status] ?? { label: status, text: "text-muted", bg: "bg-muted", step: 0 };
 
+  return (
+    <article data-card className="flex min-w-0 flex-col gap-5 rounded-[2rem] p-6 shadow-raised">
       <header className="flex items-start gap-4">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/30 bg-white/20 text-lg font-bold uppercase">
+        <div className="flex size-12 shrink-0 items-center justify-center rounded-full text-lg font-extrabold uppercase text-accent shadow-pressed-sm">
           {companyName?.charAt(0)}
         </div>
-
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-lg font-semibold">{jobTitle}</h3>
-          <p className="truncate text-sm text-white/70">{companyName}</p>
+          <h2 className="break-words text-lg font-extrabold leading-snug">{jobTitle}</h2>
+          <p className="break-words text-sm font-medium text-muted">{companyName}</p>
         </div>
-
-        <div className="flex flex-col items-end gap-1">
-          <span
-          className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium capitalize ${
-            STATUS_STYLES[status] ?? "border-white/30 bg-white/10 text-white"
-          }`}
-        >
-          {status?.replaceAll("_", " ").toLowerCase()}
-        </span>
-
-          <div>
-            <Ch_status id={job.id} />
-          </div>
-
-        </div>
-
       </header>
 
-      <dl className="grid grid-cols-2 gap-3 text-sm">
-        <div className="col-span-2 rounded-2xl border border-white/10 bg-white/10 p-3">
-          <dt className="text-xs text-white/60">Location</dt>
-          <dd className="truncate font-medium">{location || "—"}</dd>
+      {/* Progress: applied, interview, decision */}
+      <div>
+        <div className="flex gap-1.5 rounded-full p-1.5 shadow-pressed-sm" aria-hidden="true">
+          {[1, 2, 3].map((step) => (
+            <span key={step} className="h-1.5 flex-1 overflow-hidden rounded-full">
+              <span
+                className={`block h-full origin-left transition-transform duration-500 motion-reduce:transition-none ${meta.bg} ${
+                  step <= meta.step ? "scale-x-100" : "scale-x-0"
+                }`}
+              />
+            </span>
+          ))}
         </div>
-
-        <div className="rounded-2xl border border-white/10 bg-white/10 p-3">
-          <dt className="text-xs text-white/60">Salary</dt>
-          <dd className="font-medium">{formatSalary(salary)}</dd>
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <span className={`text-sm font-extrabold ${meta.text}`}>{meta.label}</span>
+          <Ch_status id={job.id} />
         </div>
+      </div>
 
-        <div className="rounded-2xl border border-white/10 bg-white/10 p-3">
-          <dt className="text-xs text-white/60">Applied on</dt>
-          <dd className="font-medium">{formatDate(applicationDate)}</dd>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+        <div className="col-span-2">
+          <dt className="text-xs text-muted">Location</dt>
+          <dd className="break-words font-bold">{location || "—"}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted">Salary</dt>
+          <dd className="font-bold">{formatSalary(salary)}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted">Applied on</dt>
+          <dd className="font-bold">{formatDate(applicationDate)}</dd>
         </div>
       </dl>
 
       {jobDescription && (
-        <p className="line-clamp-3 border-t border-white/15 pt-4 text-sm leading-relaxed text-white/75">
-          {jobDescription}
-        </p>
+        <p className="line-clamp-3 text-sm leading-relaxed text-muted">{jobDescription}</p>
       )}
-      
-      <div className="flex justify-end gap-2 ">
+
+      <div className="flex justify-end">
         <Edit job={job} />
       </div>
-
     </article>
   );
 }

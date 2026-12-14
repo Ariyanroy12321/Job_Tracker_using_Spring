@@ -1,1 +1,60 @@
 @import "tailwindcss";
+
+/* Neumorphism: every surface shares one base colour; depth comes from a light and a dark shadow. */
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-base: #e4e8f1;
+  --color-ink: #262d43;
+  --color-muted: #545d78;
+  --color-accent: #4655d0;
+
+  --color-applied: #2f6fdb;
+  --color-interview: #b26a00;
+  --color-accepted: #137a55;
+  --color-rejected: #c2395a;
+
+  --shadow-raised: 8px 8px 18px #bcc2d2, -8px -8px 18px #ffffff;
+  --shadow-raised-sm: 4px 4px 9px #bcc2d2, -4px -4px 9px #ffffff;
+  --shadow-pressed: inset 4px 4px 9px #bcc2d2, inset -4px -4px 9px #ffffff;
+  --shadow-pressed-sm: inset 2px 2px 5px #bcc2d2, inset -2px -2px 5px #ffffff;
+}
+
+@layer base {
+  body {
+    background: var(--color-base);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .neu-btn {
+    border-radius: 0.875rem;
+    padding: 0.5rem 1.1rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    background: var(--color-base);
+    box-shadow: var(--shadow-raised-sm);
+    transition: box-shadow 0.15s, color 0.15s;
+  }
+  .neu-btn:hover {
+    color: var(--color-accent);
+  }
+  .neu-btn:active {
+    box-shadow: var(--shadow-pressed-sm);
+  }
+  .neu-field {
+    width: 100%;
+    border-radius: 0.875rem;
+    padding: 0.8rem 1rem;
+    background: var(--color-base);
+    box-shadow: var(--shadow-pressed-sm);
+  }
+}
