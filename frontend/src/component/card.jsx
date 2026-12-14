@@ -1,4 +1,5 @@
 import Ch_status from "./ch_status";
+import Edit from "./edit";
 
 
 const STATUS_STYLES = {
@@ -91,6 +92,11 @@ export default function JobCard({ job }) {
           {jobDescription}
         </p>
       )}
+      
+      <div className="flex justify-end gap-2 ">
+        <Edit job={job} />
+      </div>
+
     </article>
   );
 }
